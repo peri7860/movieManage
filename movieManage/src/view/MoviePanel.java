@@ -1,6 +1,7 @@
 package view;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
@@ -60,40 +61,58 @@ public class MoviePanel extends JPanel {
 
 		setLayout(new BorderLayout());
 
-		JPanel inputPanel = new JPanel(new GridLayout(2, 8));
-		
-		tfMovieId = new JTextField(10);
-		tfTitle = new JTextField(15);
-		tfGenre = new JTextField(10);
-		tfDirector = new JTextField(10);
-		tfRuntime = new JTextField(5);
-		tfRating = new JTextField(10);
-		tfReleaseDate = new JTextField(10);
-		tfStatus = new JTextField(10);
+		Font labelFont = new Font("맑은 고딕", Font.BOLD, 14);
+		Font textFont = new Font("맑은 고딕", Font.PLAIN, 14);
 
-		inputPanel.add(new JLabel("영화번호"));
-		inputPanel.add(tfMovieId);
+		tfMovieId = new JTextField();
+		tfTitle = new JTextField();
+		tfGenre = new JTextField();
+		tfDirector = new JTextField();
+		tfRuntime = new JTextField();
+		tfRating = new JTextField();
+		tfReleaseDate = new JTextField();
+		tfStatus = new JTextField();
 
-		inputPanel.add(new JLabel("제목"));
-		inputPanel.add(tfTitle);
+		JTextField[] fields = { tfMovieId, tfTitle, tfGenre, tfDirector, tfRuntime, tfRating, tfReleaseDate, tfStatus };
+		for (JTextField tf : fields) {
+			tf.setFont(textFont);
+		}
 
-		inputPanel.add(new JLabel("장르"));
-		inputPanel.add(tfGenre);
+		JPanel inputPanel = new JPanel(new GridLayout(2, 1, 0, 15));
+		inputPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-		inputPanel.add(new JLabel("감독"));
-		inputPanel.add(tfDirector);
+		JPanel row1 = new JPanel(new java.awt.GridBagLayout());
+		java.awt.GridBagConstraints gbc = new java.awt.GridBagConstraints();
+		gbc.fill = java.awt.GridBagConstraints.HORIZONTAL;
+		gbc.insets = new java.awt.Insets(0, 5, 0, 5);
 
-		inputPanel.add(new JLabel("상영시간"));
-		inputPanel.add(tfRuntime);
+		gbc.gridy = 0;
+		gbc.gridx = 0;
+		gbc.weightx = 0.2;
+		row1.add(createInputGroup("영화번호", tfMovieId, labelFont), gbc);
 
-		inputPanel.add(new JLabel("등급"));
-		inputPanel.add(tfRating);
+		gbc.gridx = 1;
+		gbc.weightx = 1.0;
+		row1.add(createInputGroup("제목", tfTitle, labelFont), gbc);
 
-		inputPanel.add(new JLabel("개봉일"));
-		inputPanel.add(tfReleaseDate);
+		gbc.gridx = 2;
+		gbc.weightx = 0.3;
+		row1.add(createInputGroup("장르", tfGenre, labelFont), gbc);
 
-		inputPanel.add(new JLabel("상태"));
-		inputPanel.add(tfStatus);
+		gbc.gridx = 3;
+		gbc.weightx = 0.2;
+		row1.add(createInputGroup("감독", tfDirector, labelFont), gbc);
+
+		JPanel row2 = new JPanel(new GridLayout(1, 4, 10, 0));
+		row2.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 5, 0, 5));
+
+		row2.add(createInputGroup("상영시간", tfRuntime, labelFont));
+		row2.add(createInputGroup("등급", tfRating, labelFont));
+		row2.add(createInputGroup("개봉일", tfReleaseDate, labelFont));
+		row2.add(createInputGroup("상태", tfStatus, labelFont));
+
+		inputPanel.add(row1);
+		inputPanel.add(row2);
 
 		add(inputPanel, BorderLayout.NORTH);
 
@@ -102,9 +121,9 @@ public class MoviePanel extends JPanel {
 		model = new DefaultTableModel(column, 0);
 
 		table = new JTable(model);
-		
+
 		setTableColumnWidth();
-		
+
 		setTableFont();
 
 		add(new JScrollPane(table), BorderLayout.CENTER);
@@ -133,45 +152,41 @@ public class MoviePanel extends JPanel {
 
 		// 등록
 		btnInsert.addActionListener(e -> {
+			try {
+				MovieDTO dto = getInputData();
 
-			MovieDTO dto = getInputData();
+				boolean result = dao.insertMovie(dto);
 
-			boolean result = dao.insertMovie(dto);
+				if (result) {
+					JOptionPane.showMessageDialog(null, "등록되었습니다");
+					loadTable();
+					clear();
+				} else {
+					JOptionPane.showMessageDialog(null, "등록 실패");
+				}
 
-			if (result) {
-
-				JOptionPane.showMessageDialog(null, "등록되었습니다");
-
-				loadTable();
-				clear();
-
-			} else {
-
-				JOptionPane.showMessageDialog(null, "등록 실패");
-
+			} catch (Exception ex) {
+				JOptionPane.showMessageDialog(null, ex.getMessage(), "입력 오류", JOptionPane.WARNING_MESSAGE);
 			}
-
 		});
 
 		// 수정
 		btnUpdate.addActionListener(e -> {
+			try {
+				MovieDTO dto = getInputData();
 
-			MovieDTO dto = getInputData();
+				boolean result = dao.updateMovie(dto);
 
-			boolean result = dao.updateMovie(dto);
+				if (result) {
+					JOptionPane.showMessageDialog(null, "수정되었습니다");
+					loadTable();
+				} else {
+					JOptionPane.showMessageDialog(null, "수정 실패");
+				}
 
-			if (result) {
-
-				JOptionPane.showMessageDialog(null, "수정되었습니다");
-
-				loadTable();
-
-			} else {
-
-				JOptionPane.showMessageDialog(null, "수정 실패");
-
+			} catch (Exception ex) {
+				JOptionPane.showMessageDialog(null, ex.getMessage(), "입력 오류", JOptionPane.WARNING_MESSAGE);
 			}
-
 		});
 
 		// 삭제
@@ -199,26 +214,25 @@ public class MoviePanel extends JPanel {
 		// 조회
 		btnSearch.addActionListener(e -> {
 
-		    String movieId = tfMovieId.getText();
+			String movieId = tfMovieId.getText();
 
-		    MovieDTO dto = dao.getMovieById(movieId);
+			MovieDTO dto = dao.getMovieById(movieId);
 
+			if (dto != null) {
 
-		    if(dto != null) {
+				tfTitle.setText(dto.getTitle());
+				tfGenre.setText(dto.getGenre());
+				tfDirector.setText(dto.getDirector());
+				tfRuntime.setText(String.valueOf(dto.getRuntime()));
+				tfRating.setText(dto.getRating());
+				tfReleaseDate.setText(dto.getReleaseDate());
+				tfStatus.setText(dto.getStatus());
 
-		        tfTitle.setText(dto.getTitle());
-		        tfGenre.setText(dto.getGenre());
-		        tfDirector.setText(dto.getDirector());
-		        tfRuntime.setText(String.valueOf(dto.getRuntime()));
-		        tfRating.setText(dto.getRating());
-		        tfReleaseDate.setText(dto.getReleaseDate());
-		        tfStatus.setText(dto.getStatus());
+			} else {
 
-		    } else {
+				JOptionPane.showMessageDialog(null, "해당 영화가 없습니다.");
 
-		        JOptionPane.showMessageDialog(null, "해당 영화가 없습니다.");
-
-		    }
+			}
 
 		});
 
@@ -260,23 +274,51 @@ public class MoviePanel extends JPanel {
 
 	}
 
-	private MovieDTO getInputData() {
+	private MovieDTO getInputData() throws Exception {
+
+		String id = tfMovieId.getText().trim();
+		String title = tfTitle.getText().trim();
+		String genre = tfGenre.getText().trim();
+		String director = tfDirector.getText().trim();
+		String runtimeStr = tfRuntime.getText().trim();
+		String rating = tfRating.getText().trim();
+		String releaseDate = tfReleaseDate.getText().trim();
+		String status = tfStatus.getText().trim();
+
+		// 예외 처리
+		if (id.isEmpty() || title.isEmpty() || genre.isEmpty() || director.isEmpty() || runtimeStr.isEmpty()
+				|| rating.isEmpty() || releaseDate.isEmpty() || status.isEmpty()) {
+			throw new Exception("모든 항목을 빈칸 없이 입력해 주세요.");
+		}
+
+		if (id.length() > 10) {
+			throw new Exception("영화 번호는 10자리를 초과할 수 없습니다.");
+		}
+		if (releaseDate.length() != 8) {
+			throw new Exception("개봉일은 8자리 숫자로 입력해 주세요. (예: 20260725)");
+		}
+
+		int runtime = 0;
+		try {
+			runtime = Integer.parseInt(runtimeStr);
+			if (runtime <= 0) {
+				throw new Exception("상영 시간은 0보다 커야 합니다.");
+			}
+		} catch (NumberFormatException e) {
+			throw new Exception("상영 시간은 숫자만 입력해야 합니다.");
+		}
 
 		MovieDTO dto = new MovieDTO();
-
-		dto.setMovieId(tfMovieId.getText());
-		dto.setTitle(tfTitle.getText());
-		dto.setGenre(tfGenre.getText());
-		dto.setDirector(tfDirector.getText());
-
-		dto.setRuntime(Integer.parseInt(tfRuntime.getText()));
-
-		dto.setRating(tfRating.getText());
-		dto.setReleaseDate(tfReleaseDate.getText());
-		dto.setStatus(tfStatus.getText());
+		dto.setMovieId(id);
+		dto.setTitle(title);
+		dto.setGenre(genre);
+		dto.setDirector(director);
+		dto.setRuntime(runtime);
+		dto.setRating(rating);
+		dto.setReleaseDate(releaseDate);
+		dto.setStatus(status);
 
 		return dto;
-
 	}
 
 	private void loadTable() {
@@ -310,32 +352,43 @@ public class MoviePanel extends JPanel {
 		tfStatus.setText("");
 
 	}
-	
+
 	private void setTableColumnWidth() {
 
-	    table.getColumnModel().getColumn(0).setPreferredWidth(70);   // 번호
-	    table.getColumnModel().getColumn(1).setPreferredWidth(200);  // 제목
-	    table.getColumnModel().getColumn(2).setPreferredWidth(100);  // 장르
-	    table.getColumnModel().getColumn(3).setPreferredWidth(120);  // 감독
-	    table.getColumnModel().getColumn(4).setPreferredWidth(70);   // 시간
-	    table.getColumnModel().getColumn(5).setPreferredWidth(80);   // 등급
-	    table.getColumnModel().getColumn(6).setPreferredWidth(100);  // 개봉일
-	    table.getColumnModel().getColumn(7).setPreferredWidth(80);   // 상태
+		table.getColumnModel().getColumn(0).setPreferredWidth(50); // 번호
+		table.getColumnModel().getColumn(1).setPreferredWidth(220); // 제목
+		table.getColumnModel().getColumn(2).setPreferredWidth(70); // 장르
+		table.getColumnModel().getColumn(3).setPreferredWidth(80); // 감독
+		table.getColumnModel().getColumn(4).setPreferredWidth(60); // 시간
+		table.getColumnModel().getColumn(5).setPreferredWidth(70); // 등급
+		table.getColumnModel().getColumn(6).setPreferredWidth(100); // 개봉일
+		table.getColumnModel().getColumn(7).setPreferredWidth(70); // 상태
 
 	}
-	
+
 	private void setTableFont() {
 
-	    Font font = new Font("맑은 고딕", Font.PLAIN, 12);
+		Font font = new Font("맑은 고딕", Font.PLAIN, 15);
 
-	    table.setFont(font);
+		table.setFont(font);
 
-	    table.setRowHeight(30);
+		table.setRowHeight(20);
 
-	    table.getTableHeader().setFont(
-	        new Font("맑은 고딕", Font.BOLD, 12)
-	    );
+		table.getTableHeader().setFont(new Font("맑은 고딕", Font.BOLD, 15));
 
+	}
+
+	private JPanel createInputGroup(String labelText, JTextField textField, Font labelFont) {
+
+		JPanel panel = new JPanel(new BorderLayout(10, 0));
+
+		JLabel label = new JLabel(labelText);
+		label.setFont(labelFont);
+
+		panel.add(label, BorderLayout.WEST);
+		panel.add(textField, BorderLayout.CENTER);
+
+		return panel;
 	}
 
 }
