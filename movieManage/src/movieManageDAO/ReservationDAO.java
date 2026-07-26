@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import movieManageDTO.ReservationDTO;
+import movieManageDTO.SalesDTO;
 
 public class ReservationDAO {
 
@@ -207,6 +208,45 @@ public class ReservationDAO {
 
 		DBManager.close(rs, pstmt, conn);
 		return null;
+	}
+	
+	public static List<SalesDTO> getSalesStatistics() {
+		Connection conn = null;
+		PreparedStatement pstmt = null;
+		ResultSet rs = null;
+
+		List<SalesDTO> list = new ArrayList<SalesDTO>();
+
+		String sql = """
+				SELECT m.title,
+				       COUNT(r.reservation_id) AS reserve_count,
+				       SUM(r.payment_amount) AS total_sales
+				FROM reservation r
+				JOIN screen s ON r.screen_id = s.screen_id
+				JOIN movie m ON s.movie_id = m.movie_id
+				GROUP BY m.title
+				ORDER BY total_sales DESC
+				""";
+
+		try {
+			conn = DBManager.getInstance();
+			pstmt = conn.prepareStatement(sql);
+			rs = pstmt.executeQuery();
+
+			while (rs.next()) {
+				movieManageDTO.SalesDTO dto = new movieManageDTO.SalesDTO();
+				dto.setMovieTitle(rs.getString("title"));
+				dto.setReserveCount(rs.getInt("reserve_count"));
+				dto.setTotalSales(rs.getInt("total_sales"));
+
+				list.add(dto);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		} finally {
+			DBManager.close(rs, pstmt, conn);
+		}
+		return list;
 	}
 
 }

@@ -24,7 +24,7 @@ public class MainFrame extends JFrame {
 
 		tab.addTab("예매관리", new ReservationPanel());
 
-		tab.addTab("매출통계", new JPanel());
+		tab.addTab("매출통계", new SalesPanel());
 
 		add(tab);
 
