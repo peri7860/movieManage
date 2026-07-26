@@ -8,6 +8,16 @@ public class ScreenDTO {
 	private int screenNo;
 	private String startTime;
 	private String endTime;
+	private String movieTitle;
+	
+	
+	public String getMovieTitle() {
+		return movieTitle;
+	}
+
+	public void setMovieTitle(String movieTitle) {
+		this.movieTitle = movieTitle;
+	}
 
 	public String getScreenId() {
 		return screenId;

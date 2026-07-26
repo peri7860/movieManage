@@ -10,7 +10,7 @@ public class MainFrame extends JFrame {
 
 		setTitle("영화 예매 관리 시스템");
 
-		setSize(1000, 700);
+		setSize(1200, 700);
 
 		setLocationRelativeTo(null);
 
@@ -20,9 +20,9 @@ public class MainFrame extends JFrame {
 
 		tab.addTab("영화관리", new MoviePanel());
 
-		tab.addTab("상영관리", new JPanel());
+		tab.addTab("상영관리", new ScreenPanel());
 
-		tab.addTab("예매관리", new JPanel());
+		tab.addTab("예매관리", new ReservationPanel());
 
 		tab.addTab("매출통계", new JPanel());
 

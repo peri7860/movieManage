@@ -24,7 +24,6 @@ import movieManageDTO.MovieDTO;
 
 public class MoviePanel extends JPanel {
 
-	// 입력창
 	private JTextField tfMovieId;
 	private JTextField tfTitle;
 	private JTextField tfGenre;
@@ -34,14 +33,12 @@ public class MoviePanel extends JPanel {
 	private JTextField tfReleaseDate;
 	private JTextField tfStatus;
 
-	// 버튼
 	private JButton btnInsert;
 	private JButton btnUpdate;
 	private JButton btnDelete;
 	private JButton btnSearch;
 	private JButton btnClear;
 
-	// 테이블
 	private JTable table;
 	private DefaultTableModel model;
 
